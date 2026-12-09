@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+/* GiftBloc admin — shares the website's palette with denser, utilitarian spacing. */
+@theme inline {
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  --color-ink: #0e1726;
+  --color-ink-soft: #3b4556;
+  --color-muted: #6b7280;
+  --color-brass: #9a6b2f;
+  --color-brass-light: #c8a06a;
+  --color-brass-soft: #f5ede2;
+  --color-mist: #f7f6f3;
+  --color-canvas: #fafaf8;
+  --color-line: #e9e6e0;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brass;
+  }
+
+  dialog::backdrop {
+    background: rgb(14 23 38 / 0.5);
+  }
+}

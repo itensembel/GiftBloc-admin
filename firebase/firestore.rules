@@ -1,0 +1,74 @@
+rules_version = '2';
+
+// ──────────────────────────────────────────────────────────────────────────
+// GiftBloc — Firestore security rules (shared by the website and admin panel)
+//
+// Collections
+//   admins/{uid}      Admin allow-list. Created manually in the Firebase console.
+//   products/{id}     Catalogue items. Public can read only visible products.
+//   categories/{id}   Product categories. Public read.
+//   slides/{id}       Homepage carousel. Public can read only active slides.
+//   enquiries/{id}    Visitor enquiries. Public can create (validated), admins manage.
+//
+// Deploy with:  firebase deploy --only firestore:rules
+// ──────────────────────────────────────────────────────────────────────────
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isOptionalString(value, maxLength) {
+      return value == null || (value is string && value.size() <= maxLength);
+    }
+
+    // A visitor enquiry must have exactly the expected fields with sane values.
+    function isValidEnquiry(data) {
+      return data.keys().hasOnly([
+          'name', 'phone', 'quantity', 'message', 'productId', 'productTitle',
+          'productSlug', 'source', 'status', 'createdAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20
+        && (data.quantity == null || (data.quantity is int && data.quantity > 0 && data.quantity <= 1000000))
+        && isOptionalString(data.message, 2000)
+        && isOptionalString(data.productId, 128)
+        && isOptionalString(data.productTitle, 200)
+        && isOptionalString(data.productSlug, 200)
+        && data.source in ['product', 'contact']
+        && data.status == 'new'
+        && data.createdAt == request.time;
+    }
+
+    match /admins/{uid} {
+      // Each user may only check their own admin status.
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /products/{productId} {
+      allow read: if resource.data.visible == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /slides/{slideId} {
+      allow read: if resource.data.active == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /enquiries/{enquiryId} {
+      allow create: if isValidEnquiry(request.resource.data);
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}
