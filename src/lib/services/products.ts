@@ -16,6 +16,7 @@ import {
 import { getDb } from "@/lib/firebase";
 import { deleteImages } from "@/lib/media";
 import { mapProduct } from "@/lib/services/mappers";
+import { deleteProductCost } from "@/lib/services/productCosts";
 import { slugify } from "@/lib/utils";
 import type { Category, Product, ProductInput } from "@/types";
 
@@ -95,5 +96,7 @@ export async function setProductFlags(id: string, flags: Partial<Pick<Product, "
 
 export async function deleteProduct(product: Product): Promise<void> {
   await deleteDoc(doc(getDb(), COLLECTION, product.id));
+  // The supplier-price record is admin-only bookkeeping; a failure here must not block the delete.
+  await deleteProductCost(product.id).catch(() => undefined);
   await deleteImages(product.images.map((image) => image.publicId));
 }

@@ -9,18 +9,25 @@ import { ProductForm } from "@/components/products/ProductForm";
 import { buttonStyles } from "@/components/ui/Button";
 import { EmptyState, PageHeader } from "@/components/ui/Display";
 import { PageLoader } from "@/components/ui/Spinner";
+import { getProductCost } from "@/lib/services/productCosts";
 import { getProduct } from "@/lib/services/products";
 import { websiteUrl } from "@/lib/utils";
-import type { Product } from "@/types";
+import type { Product, ProductCost } from "@/types";
 
 export default function EditProductPage() {
   const { id } = useParams<{ id: string }>();
   const [product, setProduct] = useState<Product | null | undefined>(undefined);
+  const [cost, setCost] = useState<ProductCost | null>(null);
 
   useEffect(() => {
     let isCurrent = true;
-    getProduct(id)
-      .then((result) => isCurrent && setProduct(result))
+    // The cost record is optional: older products (or unpublished rules) simply have none.
+    Promise.all([getProduct(id), getProductCost(id).catch(() => null)])
+      .then(([result, costResult]) => {
+        if (!isCurrent) return;
+        setCost(costResult);
+        setProduct(result);
+      })
       .catch(() => isCurrent && setProduct(null));
     return () => {
       isCurrent = false;
@@ -61,7 +68,7 @@ export default function EditProductPage() {
           )
         }
       />
-      <ProductForm product={product} />
+      <ProductForm product={product} cost={cost} />
     </>
   );
 }

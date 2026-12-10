@@ -6,6 +6,7 @@ rules_version = '2';
 // Collections
 //   admins/{uid}      Admin allow-list. Created manually in the Firebase console.
 //   products/{id}     Catalogue items. Public can read only visible products.
+//   productCosts/{id} Supplier price + markup per product. Admins only — never public.
 //   categories/{id}   Product categories. Public read.
 //   slides/{id}       Homepage carousel. Public can read only active slides.
 //   enquiries/{id}    Visitor enquiries. Public can create (validated), admins manage.
@@ -59,6 +60,10 @@ service cloud.firestore {
     match /products/{productId} {
       allow read: if resource.data.visible == true || isAdmin();
       allow write: if isAdmin();
+    }
+
+    match /productCosts/{productId} {
+      allow read, write: if isAdmin();
     }
 
     match /categories/{categoryId} {

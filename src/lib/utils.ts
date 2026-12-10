@@ -16,7 +16,11 @@ export function slugify(text: string): string {
     .slice(0, 80);
 }
 
-const dateFormatter = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const dateFormatter = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
 const dateTimeFormatter = new Intl.DateTimeFormat("en-IN", {
   day: "numeric",
   month: "short",
@@ -33,7 +37,10 @@ export function formatDateTime(millis: number): string {
 }
 
 /** Extracts a readable message from an unknown error value. */
-export function getErrorMessage(error: unknown, fallback = "Something went wrong. Please try again."): string {
+export function getErrorMessage(
+  error: unknown,
+  fallback = "Something went wrong. Please try again.",
+): string {
   if (error instanceof Error && error.message) return error.message;
   return fallback;
 }
@@ -49,3 +56,15 @@ export const websiteUrl = (() => {
     return "http://localhost:3000";
   }
 })();
+
+const priceFormatter = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
+
+/** Formats a rupee amount, e.g. 1499 → "₹1,499". */
+export function formatPrice(value: number): string {
+  return priceFormatter.format(value);
+}

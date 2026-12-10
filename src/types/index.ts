@@ -31,6 +31,19 @@ export type ProductInput = Pick<
   "title" | "description" | "images" | "categoryId" | "minQuantity" | "price" | "featured" | "visible"
 >;
 
+/**
+ * Admin-only pricing record, stored in `productCosts/{productId}` so the
+ * supplier price never reaches the public website. The public price on the
+ * product is supplierPrice + markupPercent.
+ */
+export interface ProductCost {
+  productId: string;
+  supplierPrice: number | null;
+  markupPercent: number;
+}
+
+export type ProductCostInput = Pick<ProductCost, "supplierPrice" | "markupPercent">;
+
 export interface Category {
   id: string;
   name: string;
