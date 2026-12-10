@@ -68,9 +68,15 @@ src/
    npx firebase-tools login
    npx firebase-tools deploy --only firestore:rules --project <your-project-id>
    ```
-6. **Create the first admin:**
-   - **Authentication → Users → Add user** (email + password). Copy the new user's **UID**.
-   - **Firestore → Start collection** `admins` → Document ID = *that UID* → add any field, e.g. `email` (string).
+6. **Create the first admin** — with the script (recommended):
+   1. **Project settings → Service accounts → Generate new private key.** Save the file as
+      `secrets/firebase-service-account.json` (the `secrets/` folder is gitignored; never commit this key).
+   2. Fill in `ADMIN_EMAIL` and `ADMIN_PASSWORD` (8+ characters) in `.env.local`.
+   3. Run `npm run create-admin`. It creates the login (or resets its password if it exists) and the
+      `admins/{uid}` record. Run it again any time to reset the password.
+
+   Or by hand: **Authentication → Users → Add user**, copy the user's **UID**, then
+   **Firestore → Start collection** `admins` → Document ID = *that UID* → add any field, e.g. `email`.
 7. **Authentication → Settings → Authorized domains:** add `admin.giftbloc.com`.
 
 ### 2. Cloudinary
