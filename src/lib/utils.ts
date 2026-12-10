@@ -38,4 +38,14 @@ export function getErrorMessage(error: unknown, fallback = "Something went wrong
   return fallback;
 }
 
-export const websiteUrl = (process.env.NEXT_PUBLIC_WEBSITE_URL || "http://localhost:3000").replace(/\/+$/, "");
+/** Public website address; accepts it with or without "https://". */
+export const websiteUrl = (() => {
+  const value = (process.env.NEXT_PUBLIC_WEBSITE_URL || "").trim();
+  if (!value) return "http://localhost:3000";
+  const withScheme = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  try {
+    return new URL(withScheme).origin;
+  } catch {
+    return "http://localhost:3000";
+  }
+})();
