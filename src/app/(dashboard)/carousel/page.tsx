@@ -29,7 +29,7 @@ const EMPTY_SLIDE: SlideInput = {
 };
 
 /**
- * Manages the centred hero carousel on the website's homepage.
+ * Manages the centred banner carousel on the website's homepage (below the category grid).
  * When no active slides exist the website falls back to featured products.
  */
 export default function CarouselPage() {
@@ -76,7 +76,7 @@ export default function CarouselPage() {
     <>
       <PageHeader
         title="Homepage carousel"
-        description="Slides appear in this order at the top of the homepage. Without active slides, featured products are shown."
+        description="Banners appear in this order in the centred carousel below the homepage categories. Without active slides, featured products are shown."
         actions={
           <Button onClick={() => setEditing("new")}>
             <Plus className="h-4 w-4" /> Add slide
