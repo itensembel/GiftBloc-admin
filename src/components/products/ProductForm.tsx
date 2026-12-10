@@ -15,7 +15,7 @@ import { createProduct, updateProduct } from "@/lib/services/products";
 import { getErrorMessage } from "@/lib/utils";
 import type { Category, Product, ProductInput } from "@/types";
 
-type FormErrors = Partial<Record<"title" | "description" | "images" | "minQuantity", string>>;
+type FormErrors = Partial<Record<"title" | "description" | "images" | "minQuantity" | "price", string>>;
 
 const EMPTY_PRODUCT: ProductInput = {
   title: "",
@@ -23,6 +23,7 @@ const EMPTY_PRODUCT: ProductInput = {
   images: [],
   categoryId: null,
   minQuantity: null,
+  price: null,
   featured: false,
   visible: true,
 };
@@ -36,12 +37,15 @@ function validate(input: ProductInput): FormErrors {
   if (input.minQuantity !== null && (!Number.isInteger(input.minQuantity) || input.minQuantity < 1)) {
     errors.minQuantity = "Enter a whole number, or leave empty.";
   }
+  if (input.price !== null && (!Number.isFinite(input.price) || input.price <= 0)) {
+    errors.price = "Enter a price above zero, or leave empty.";
+  }
   return errors;
 }
 
 /**
  * Create / edit form for a product.
- * Fields: images, title, description, category, minimum quantity, visibility and featured flag.
+ * Fields: images, title, description, category, minimum quantity, price, visibility and featured flag.
  */
 export function ProductForm({ product }: { product?: Product }) {
   const router = useRouter();
@@ -56,6 +60,7 @@ export function ProductForm({ product }: { product?: Product }) {
           images: product.images,
           categoryId: product.categoryId,
           minQuantity: product.minQuantity,
+          price: product.price,
           featured: product.featured,
           visible: product.visible,
         }
@@ -185,6 +190,18 @@ export function ProductForm({ product }: { product?: Product }) {
                 update("minQuantity", event.target.value === "" ? null : Number.parseInt(event.target.value, 10))
               }
               invalid={Boolean(errors.minQuantity)}
+            />
+          </Field>
+          <Field label="Starting price (₹)" htmlFor="price" error={errors.price} hint="Optional. Shown as “From ₹…” per unit.">
+            <Input
+              id="price"
+              type="number"
+              min={1}
+              step="any"
+              inputMode="decimal"
+              value={values.price ?? ""}
+              onChange={(event) => update("price", event.target.value === "" ? null : Number(event.target.value))}
+              invalid={Boolean(errors.price)}
             />
           </Field>
         </Card>

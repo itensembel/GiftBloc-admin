@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
+  Building2,
   ExternalLink,
   GalleryHorizontalEnd,
   LayoutDashboard,
@@ -11,6 +12,8 @@ import {
   Menu,
   MessageSquareText,
   Package,
+  Quote,
+  Settings,
   Tags,
   X,
   type LucideIcon,
@@ -32,6 +35,9 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Carousel", href: "/carousel", icon: GalleryHorizontalEnd },
   { label: "Categories", href: "/categories", icon: Tags },
   { label: "Enquiries", href: "/enquiries", icon: MessageSquareText },
+  { label: "Clients", href: "/clients", icon: Building2 },
+  { label: "Testimonials", href: "/testimonials", icon: Quote },
+  { label: "Settings", href: "/settings", icon: Settings },
 ];
 
 /** Sidebar navigation + top bar wrapping every authenticated page. */

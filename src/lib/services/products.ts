@@ -57,6 +57,7 @@ function toFirestoreFields(input: ProductInput, categories: Category[]) {
     // Denormalised so the website can show the category without an extra read.
     categoryName: category?.name ?? null,
     minQuantity: input.minQuantity && input.minQuantity > 0 ? input.minQuantity : null,
+    price: input.price && input.price > 0 ? input.price : null,
     featured: input.featured,
     visible: input.visible,
   };

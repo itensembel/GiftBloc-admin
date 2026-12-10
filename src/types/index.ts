@@ -17,6 +17,8 @@ export interface Product {
   categoryId: string | null;
   categoryName: string | null;
   minQuantity: number | null;
+  /** Optional indicative price per unit, shown as "From ₹X". */
+  price: number | null;
   featured: boolean;
   visible: boolean;
   createdAt: number;
@@ -26,7 +28,7 @@ export interface Product {
 /** Fields editable through the product form. */
 export type ProductInput = Pick<
   Product,
-  "title" | "description" | "images" | "categoryId" | "minQuantity" | "featured" | "visible"
+  "title" | "description" | "images" | "categoryId" | "minQuantity" | "price" | "featured" | "visible"
 >;
 
 export interface Category {
@@ -63,6 +65,8 @@ export interface Enquiry {
   phone: string;
   quantity: number | null;
   message: string | null;
+  company: string | null;
+  city: string | null;
   productId: string | null;
   productTitle: string | null;
   productSlug: string | null;
@@ -71,5 +75,36 @@ export interface Enquiry {
   createdAt: number;
 }
 
+/** A customer brand shown in the "Trusted by" logo strip. */
+export interface Client {
+  id: string;
+  name: string;
+  logoUrl: string | null;
+  logoPublicId: string | null;
+  order: number;
+}
+
+export type ClientInput = Pick<Client, "name" | "logoUrl" | "logoPublicId">;
+
+/** A customer quote shown on the homepage. Only real, approved feedback should be added. */
+export interface Testimonial {
+  id: string;
+  name: string;
+  role: string;
+  company: string;
+  quote: string;
+  order: number;
+  active: boolean;
+}
+
+export type TestimonialInput = Pick<Testimonial, "name" | "role" | "company" | "quote" | "active">;
+
+/** Editable site-wide copy stored in the single `settings/site` document. */
+export interface SiteSettings {
+  announcement: string;
+  heroTitle: string;
+  heroSubtitle: string;
+}
+
 /** Cloudinary sub-folders the upload API accepts. */
-export type MediaFolder = "products" | "slides" | "categories";
+export type MediaFolder = "products" | "slides" | "categories" | "clients";

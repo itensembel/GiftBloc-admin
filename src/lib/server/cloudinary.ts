@@ -10,7 +10,7 @@ import type { MediaFolder } from "@/types";
  * signature and uploads directly to Cloudinary with it.
  */
 
-const ALLOWED_FOLDERS: MediaFolder[] = ["products", "slides", "categories"];
+const ALLOWED_FOLDERS: MediaFolder[] = ["products", "slides", "categories", "clients"];
 
 function getCredentials() {
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME;

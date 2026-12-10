@@ -9,6 +9,9 @@ rules_version = '2';
 //   categories/{id}   Product categories. Public read.
 //   slides/{id}       Homepage carousel. Public can read only active slides.
 //   enquiries/{id}    Visitor enquiries. Public can create (validated), admins manage.
+//   clients/{id}      Customer logos for the "Trusted by" strip. Public read.
+//   testimonials/{id} Customer quotes. Public can read only active ones.
+//   settings/site     Editable site copy (announcement bar, hero text). Public read.
 //
 // Deploy with:  firebase deploy --only firestore:rules
 // ──────────────────────────────────────────────────────────────────────────
@@ -30,13 +33,15 @@ service cloud.firestore {
     // A visitor enquiry must have exactly the expected fields with sane values.
     function isValidEnquiry(data) {
       return data.keys().hasOnly([
-          'name', 'phone', 'quantity', 'message', 'productId', 'productTitle',
-          'productSlug', 'source', 'status', 'createdAt'
+          'name', 'phone', 'quantity', 'message', 'company', 'city', 'productId',
+          'productTitle', 'productSlug', 'source', 'status', 'createdAt'
         ])
         && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
         && data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20
         && (data.quantity == null || (data.quantity is int && data.quantity > 0 && data.quantity <= 1000000))
         && isOptionalString(data.message, 2000)
+        && isOptionalString(data.get('company', null), 120)
+        && isOptionalString(data.get('city', null), 80)
         && isOptionalString(data.productId, 128)
         && isOptionalString(data.productTitle, 200)
         && isOptionalString(data.productSlug, 200)
@@ -63,6 +68,21 @@ service cloud.firestore {
 
     match /slides/{slideId} {
       allow read: if resource.data.active == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /clients/{clientId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /testimonials/{testimonialId} {
+      allow read: if resource.data.active == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /settings/{settingsId} {
+      allow read: if true;
       allow write: if isAdmin();
     }
 

@@ -5,7 +5,7 @@ import { UnauthorizedError, verifyAdminRequest } from "@/lib/server/verify-admin
 
 /**
  * POST /api/cloudinary/sign
- * Body: { folder: "products" | "slides" | "categories" }
+ * Body: { folder: "products" | "slides" | "categories" | "clients" }
  * Returns a signature that lets the browser upload one image directly to Cloudinary.
  */
 export async function POST(request: Request) {

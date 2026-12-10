@@ -81,9 +81,12 @@ export function EnquiryList({ enquiries, compact = false }: EnquiryListProps) {
                   )}
                 </>
               ) : (
-                "General enquiry"
+                <>{enquiry.quantity ? `General enquiry · ${enquiry.quantity} units` : "General enquiry"}</>
               )}
             </p>
+            {(enquiry.company || enquiry.city) && (
+              <p className="mt-0.5 text-[13px] text-muted">{[enquiry.company, enquiry.city].filter(Boolean).join(" · ")}</p>
+            )}
             {enquiry.message && !compact && (
               <p className="mt-2 whitespace-pre-line rounded-md bg-mist px-3 py-2 text-sm text-ink-soft">{enquiry.message}</p>
             )}
